@@ -41,6 +41,17 @@ let
     description=${description}
   '';
 
+    myfonts = builtins.fetchGit {
+    url = "https://github.com/luis-caldas/myfonts";
+    ref = "master";
+  };
+
+  # Fonts
+  fonts = import myfonts {
+    inherit pkgs;
+    mergeSymbols = true;
+  };
+
 in
 
 # Whole derivation
@@ -156,32 +167,8 @@ pkgs.stdenv.mkDerivation rec {
     folders_product="system/product/fonts"
     mkdir -p "$folders_product"
 
-    # Path for the original fonts
-    old_fonts_path="${pkgs.courier-prime}/share/fonts/truetype"
-    symbols_path="${pkgs.corefonts}/share/fonts/truetype"
-
-    # Generate paths for new fonts
-    fonts_path="$TMPDIR/new"
-    mkdir -p "$fonts_path"
-
-    # Add the missing symbols to the main fonts
-    cd "$fonts_path"
-    for each in "''${possible[@]}"; do
-      case "$each" in
-        Regular) symbol_font="$symbols_path/Courier_New.ttf" ;;
-        Bold) symbol_font="$symbols_path/Courier_New_Bold.ttf" ;;
-        Italic) symbol_font="$symbols_path/Courier_New_Italic.ttf" ;;
-        BoldItalic) symbol_font="$symbols_path/Courier_New_Bold_Italic.ttf" ;;
-      esac
-      "${pkgs.python3Packages.fonttools}/bin/fonttools" merge \
-        "$old_fonts_path"/*-"$each.$extension" \
-        "$symbol_font" \
-        2>/dev/null
-      mv merged".$extension" "MergedNew-$each.$extension"
-    done
-    cd "$temporary_folder"
-
     # Paths for the fonts
+    fonts_path="${fonts}/share/fonts/truetype"
     emoji_path="${pkgs.noto-fonts-color-emoji}/share/fonts/noto"
 
     # Direct
