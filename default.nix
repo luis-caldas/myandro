@@ -5,6 +5,7 @@ let
   pkgs = import <nixpkgs> {
     config.allowUnfreePredicate = pkg:
       builtins.elem pkg.pname [
+        "myfonts"
         "corefonts"
       ];
   };
